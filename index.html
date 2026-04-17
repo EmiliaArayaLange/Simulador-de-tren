@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🚂 Juego de Trenes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap');
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(180deg, #93c5fd, #dbeafe, #fef9c3);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      border: 3px solid #ffffff;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    .train {
+      transition: all 0.3s ease;
+    }
+
+    .bounce {
+      animation: bounce 1s infinite;
+    }
+
+    .pop {
+      animation: pop 0.5s ease;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.6); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: #fde68a;
+      outline: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #f97316;
+      border: 3px solid white;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(249,115,22,0.5);
+    }
+
+    .track {
+      background: repeating-linear-gradient(
+        90deg,
+        #6b7280 0px,
+        #6b7280 30px,
+        #374151 30px,
+        #374151 38px
+      );
+      height: 12px;
+      border-radius: 999px;
+    }
+
+    .cloud {
+      position: absolute;
+      font-size: 2rem;
+      opacity: 0.35;
+      animation: floatCloud 14s linear infinite;
+    }
+
+    @keyframes floatCloud {
+      from { transform: translateX(-150px); }
+      to { transform: translateX(110vw); }
+    }
+  </style>
+</head>
+<body class="p-4 md:p-8">
+
+  <div class="cloud top-6 left-0">☁️</div>
+  <div class="cloud top-24 left-0" style="animation-delay: 4s;">☁️</div>
+  <div class="cloud top-40 left-0" style="animation-delay: 8s;">☁️</div>
+
+  <div class="max-w-5xl mx-auto space-y-6">
+    
+    <div class="card rounded-3xl p-6 text-center">
+      <h1 class="text-4xl md:text-5xl font-extrabold text-orange-500">🚂 Juego de Encuentro de Trenes 🚄</h1>
+      <p class="text-slate-700 mt-2 text-lg">¡Mueve el tiempo y descubre cuándo se encuentran los trenes!</p>
+      <button onclick="copyShareLink()" class="mt-4 bg-pink-500 hover:bg-pink-400 text-white font-extrabold px-6 py-3 rounded-full shadow-lg text-lg">
+        🔗 Compartir mi juego
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <div class="card rounded-3xl p-6 space-y-5">
+        <h2 class="text-2xl font-extrabold text-purple-600">🎮 Configuración</h2>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">📏 Distancia entre ciudades (km)</label>
+          <input type="number" id="vDist" value="300" oninput="sync()" class="w-full p-3 rounded-2xl border-2 border-blue-200 focus:outline-none focus:border-blue-400">
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">🚂 Velocidad del Tren A</label>
+          <input type="number" id="vVa" value="80" oninput="sync()" class="w-full p-3 rounded-2xl border-2 border-blue-200 focus:outline-none focus:border-blue-400">
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">🚄 Velocidad del Tren B</label>
+          <input type="number" id="vVb" value="100" oninput="sync()" class="w-full p-3 rounded-2xl border-2 border-blue-200 focus:outline-none focus:border-blue-400">
+        </div>
+
+        <div class="bg-yellow-100 rounded-2xl p-4 border-2 border-yellow-200">
+          <p class="font-bold text-yellow-800">💡 Dato:</p>
+          <p class="text-slate-700 text-sm">El Tren B comienza a moverse después de 60 minutos.</p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-2 card rounded-3xl p-6 md:p-8 space-y-6 relative overflow-hidden">
+        
+        <div class="flex flex-col md:flex-row md:justify-between gap-4 items-center">
+          <div class="text-center">
+            <div class="text-5xl font-extrabold text-blue-600" id="clock">10:00</div>
+            <div class="text-slate-600 font-bold">🕒 Hora del juego</div>
+          </div>
+
+          <div id="statusBadge" class="bg-green-100 text-green-700 px-5 py-3 rounded-full font-extrabold text-center border-2 border-green-200">
+            🌟 ¡Comienza la aventura!
+          </div>
+        </div>
+
+        <div class="bg-sky-100 rounded-3xl p-6 border-2 border-sky-200">
+          <div class="flex justify-between text-sm md:text-base font-bold text-slate-700 mb-3">
+            <span>🏠 Ciudad A</span>
+            <span>🏡 Ciudad B</span>
+          </div>
+
+          <div class="relative h-28 flex items-center">
+            <div class="absolute w-full track"></div>
+
+            <div id="tA" class="train absolute -top-3 text-center">
+              <div class="text-5xl bounce">🚂</div>
+              <div id="pA" class="font-bold text-blue-700 text-sm">0 km</div>
+            </div>
+
+            <div id="tB" class="train absolute -top-3 text-center">
+              <div class="text-5xl bounce" style="transform: scaleX(-1)">🚄</div>
+              <div id="pB" class="font-bold text-emerald-700 text-sm">0 km</div>
+            </div>
+
+            <div id="boom" class="absolute top-0 opacity-0 text-6xl">🎉</div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xl font-extrabold text-orange-500 mb-3">⏳ Mueve el tiempo</label>
+          <input type="range" id="time" min="0" max="180" value="0" oninput="sync()">
+          <div class="mt-2 text-slate-700 font-bold" id="timeLabel">Tiempo transcurrido: 0 minutos</div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-blue-100 rounded-2xl p-4 border-2 border-blue-200">
+            <p class="font-extrabold text-blue-700">🚂 Tren A</p>
+            <p id="cardA" class="text-slate-700">Ha recorrido 0 km</p>
+          </div>
+          <div class="bg-emerald-100 rounded-2xl p-4 border-2 border-emerald-200">
+            <p class="font-extrabold text-emerald-700">🚄 Tren B</p>
+            <p id="cardB" class="text-slate-700">Ha recorrido 0 km</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+  window.onload = () => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('d')) document.getElementById('vDist').value = params.get('d');
+    if (params.has('va')) document.getElementById('vVa').value = params.get('va');
+    if (params.has('vb')) document.getElementById('vVb').value = params.get('vb');
+    sync();
+  };
+
+  function sync() {
+    const d = parseFloat(document.getElementById('vDist').value);
+    const va = parseFloat(document.getElementById('vVa').value);
+    const vb = parseFloat(document.getElementById('vVb').value);
+    const t = parseInt(document.getElementById('time').value);
+
+    if (isNaN(d) || isNaN(va) || isNaN(vb) || d <= 0 || va < 0 || vb < 0) return;
+
+    const hrs = t / 60;
+    let posA = va * hrs;
+    let posB = (t > 60) ? vb * (hrs - 1) : 0;
+
+    const gap = d - (posA + posB);
+    const boom = document.getElementById('boom');
+    const statusBadge = document.getElementById('statusBadge');
+
+    if (gap <= 0) {
+      const ratio = va / (va + vb);
+      posA = d * ratio;
+      posB = d * (1 - ratio);
+      boom.style.opacity = 1;
+      boom.style.left = `${(posA / d) * 100}%`;
+      boom.classList.add("pop");
+      statusBadge.innerText = "🎉 ¡Los trenes se encontraron!";
+      statusBadge.className = "bg-pink-100 text-pink-700 px-5 py-3 rounded-full font-extrabold text-center border-2 border-pink-200";
+    } else {
+      boom.style.opacity = 0;
+      boom.classList.remove("pop");
+
+      if (t < 60) {
+        statusBadge.innerText = "⌛ Esperando al Tren B";
+        statusBadge.className = "bg-yellow-100 text-yellow-700 px-5 py-3 rounded-full font-extrabold text-center border-2 border-yellow-200";
+      } else {
+        statusBadge.innerText = "🚞 ¡Los trenes van en camino!";
+        statusBadge.className = "bg-green-100 text-green-700 px-5 py-3 rounded-full font-extrabold text-center border-2 border-green-200";
+      }
+    }
+
+    document.getElementById('tA').style.left = `${(posA / d) * 88}%`;
+    document.getElementById('tB').style.right = `${(posB / d) * 88}%`;
+
+    document.getElementById('pA').innerText = `${posA.toFixed(1)} km`;
+    document.getElementById('pB').innerText = `${posB.toFixed(1)} km`;
+
+    document.getElementById('cardA').innerText = `Ha recorrido ${posA.toFixed(1)} km`;
+    document.getElementById('cardB').innerText = `Ha recorrido ${posB.toFixed(1)} km`;
+
+    const h = Math.floor(10 + hrs);
+    const m = t % 60;
+    document.getElementById('clock').innerText = `${h}:${m < 10 ? '0' + m : m}`;
+    document.getElementById('timeLabel').innerText = `Tiempo transcurrido: ${t} minutos`;
+
+    const newUrl = `${window.location.pathname}?d=${d}&va=${va}&vb=${vb}`;
+    window.history.replaceState({}, '', newUrl);
+  }
+
+  function copyShareLink() {
+    navigator.clipboard.writeText(window.location.href)
+      .then(() => {
+        alert("🎉 ¡Se copió el enlace del juego!");
+      })
+      .catch(() => {
+        alert("No se pudo copiar el enlace 😢");
+      });
+  }
+</script>
+</body>
+</html>
